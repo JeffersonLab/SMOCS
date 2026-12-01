@@ -62,6 +62,8 @@ services:
       KAFKA_BROKER_URL: kafka-broker:9092
       CONFIG_PATH: /app/config.yaml
       PYTHONPATH: /app
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro  # Mounted, not baked in: edit + restart, no rebuild (inherited by the producers via extends)
     networks:
       - kafka-net
     depends_on:
@@ -114,6 +116,8 @@ services:
       # Set EPICS_CA_AUTO_ADDR_LIST=NO to search only the addresses in EPICS_CA_ADDR_LIST.
       EPICS_CA_ADDR_LIST: ${EPICS_CA_ADDR_LIST}
       EPICS_CA_AUTO_ADDR_LIST: ${EPICS_CA_AUTO_ADDR_LIST:-YES}
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro  # Mounted, not baked in: edit + restart, no rebuild
     networks:
       - kafka-net
     restart: unless-stopped
@@ -162,6 +166,8 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       CONFIG_PATH: /app/config.yaml
       PYTHONPATH: /app
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro  # Mounted, not baked in: edit + restart, no rebuild (merged into each agent's volumes via extends)
     networks:
       - kafka-net
     # Not runnable on its own: each child service below sets build.args.REQUIREMENTS_SET (merged into

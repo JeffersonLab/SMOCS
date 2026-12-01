@@ -8,7 +8,8 @@ RUN pip install -r requirements.txt
 
 # Copy the entire smocs package (from root build context)
 COPY smocs ./smocs
-COPY orchestration/config.yaml ./config.yaml
+# config.yaml is not baked in: docker-compose bind-mounts orchestration/config.yaml at /app/config.yaml,
+# so config edits only need a container restart, not a rebuild.
 
 # Set Python path
 ENV PYTHONPATH=/app

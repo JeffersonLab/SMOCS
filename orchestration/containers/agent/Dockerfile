@@ -114,9 +114,10 @@ ENV BUILT_REQUIREMENTS_SET=${REQUIREMENTS_SET}
 # Copy entrypoint script
 COPY orchestration/containers/agent/entrypoint.sh /entrypoint.sh
 
-# Copy the entire smocs package and config
+# Copy the entire smocs package
 COPY smocs ./smocs
-COPY orchestration/config.yaml ./config.yaml
+# config.yaml is not baked in: docker-compose bind-mounts orchestration/config.yaml at /app/config.yaml,
+# so config edits only need a container restart, not a rebuild.
 
 # Optional: copy SQL init script (agents can override this)
 COPY orchestration/containers/agent/init.sql /docker-entrypoint-initdb.d/init.sql

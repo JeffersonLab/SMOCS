@@ -2,6 +2,9 @@ kafka-python==2.0.2
 gymnasium==0.29.1
 numpy==1.24.3
 PyYAML==6.0.2
+# EPICS Channel Access, for EPICS-backed environments (e.g. UITF-v0). Installed unconditionally
+# because the environment is chosen in config.yaml, which is mounted at runtime, not known at build time.
+pyepics==3.5.8
 # gymnasium[classic-control]  # For CartPole, MountainCar, etc.
 # gymnasium[box2d]           # For LunarLander, CarRacing, etc.
 # gymnasium[atari]           # For Atari games

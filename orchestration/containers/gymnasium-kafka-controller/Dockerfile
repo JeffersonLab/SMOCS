@@ -8,13 +8,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the entire smocs package (from root build context)
 COPY smocs ./smocs
-COPY orchestration/config.yaml ./config.yaml
-
-# Install pyepics only when the configured environment talks to EPICS.
-# When adding a new EPICS-backed environment, append its gym id to the tuple below.
-RUN if python -c "import sys, yaml; env = yaml.safe_load(open('config.yaml')).get('gymnasium', {}).get('environment'); sys.exit(env not in ('UITF-v0',))"; then \
-        pip install --no-cache-dir pyepics==3.5.8; \
-    fi
+# config.yaml is not baked in: docker-compose bind-mounts orchestration/config.yaml at /app/config.yaml,
+# so config edits only need a container restart, not a rebuild.
 
 # Set Python path
 ENV PYTHONPATH=/app
