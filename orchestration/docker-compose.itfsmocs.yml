@@ -1,0 +1,51 @@
+# itfsmocs testing override: run the host's smocs/ code instead of the copy baked into the images.
+#
+# itfsmocs is firewalled, so images are built elsewhere and transferred, which is slow for
+# the large agent images. Bind-mounting smocs/ over /app/smocs means a code change there
+# only needs a `git pull` + container restart, with no rebuild or transfer.
+#
+# Usage (from orchestration/), layered on top of the main file:
+#   podman compose -f docker-compose.yml -f docker-compose.itfsmocs.yml --profile <profile> up -d
+# Drop the second -f to run the baked-in code again (the normal deployment setup).
+#
+# Caveats:
+#   - The containers run whatever branch is checked out on the host, not the branch the
+#     image was built from.
+#   - Code that needs a new or different package still needs an image rebuild: the mount
+#     only replaces smocs/, not the installed dependencies.
+#
+# Only services built from this repo are listed; the stock images (kafka, influxdb, kafka-ui)
+# don't contain smocs code. Mounts are added to each service's volumes from docker-compose.yml.
+
+services:
+  epics-kafka-producer:
+    volumes:
+      - ../smocs:/app/smocs:ro
+
+  mqtt-kafka-producer:
+    volumes:
+      - ../smocs:/app/smocs:ro
+
+  gymnasium-kafka-controller:
+    volumes:
+      - ../smocs:/app/smocs:ro
+
+  influxdb-consumer:
+    volumes:
+      - ../smocs:/app/smocs:ro
+
+  autoencoder-agent1:
+    volumes:
+      - ../smocs:/app/smocs:ro
+
+  autoencoder-agent2:
+    volumes:
+      - ../smocs:/app/smocs:ro
+
+  contextual-autoencoder-agent1:
+    volumes:
+      - ../smocs:/app/smocs:ro
+
+  rl-control-agent1:
+    volumes:
+      - ../smocs:/app/smocs:ro
