@@ -92,6 +92,25 @@ RUN rm -rf /tmp/custom_soct_configs
 # Copy all agent-specific requirements files
 COPY orchestration/containers/agent/*-requirements.txt ./
 
+# Install one requirements set ({REQUIREMENTS_SET}-requirements.txt) at build time, so the
+# container never needs PyPI at runtime (required on firewalled hosts such as itfsmocs).
+# The sets pin conflicting versions (e.g. numpy), so each image gets exactly one set,
+# passed in by docker-compose as a build arg; agent types that share a set (e.g. "ae" for
+# autoencoder and contextual_autoencoder) can share an image. Declared this late so the
+# layers above are shared (cached) across all sets.
+ARG REQUIREMENTS_SET
+RUN if [ -z "$REQUIREMENTS_SET" ]; then \
+        echo "[ERROR] Build arg REQUIREMENTS_SET is not set (expected one of: $(ls *-requirements.txt | grep -v '^base-' | sed 's/-requirements.txt$//' | tr '\n' ' '))" >&2; \
+        exit 1; \
+    fi && \
+    if [ ! -f "${REQUIREMENTS_SET}-requirements.txt" ]; then \
+        echo "[ERROR] Requirements file not found: ${REQUIREMENTS_SET}-requirements.txt" >&2; \
+        exit 1; \
+    fi && \
+    pip3 install --no-cache-dir -r "${REQUIREMENTS_SET}-requirements.txt"
+# Recorded so entrypoint.sh can refuse to run an agent type this image lacks the packages for
+ENV BUILT_REQUIREMENTS_SET=${REQUIREMENTS_SET}
+
 # Copy entrypoint script
 COPY orchestration/containers/agent/entrypoint.sh /entrypoint.sh
 

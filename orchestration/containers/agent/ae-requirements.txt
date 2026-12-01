@@ -1,0 +1,4 @@
+# Requirements set "ae": shared by the autoencoder and contextual_autoencoder agent types
+# (selected at build time via the REQUIREMENTS_SET build arg; see the agent Dockerfile)
+tensorflow==2.15.0
+numpy==1.24.3

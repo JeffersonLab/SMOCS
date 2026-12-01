@@ -4,21 +4,26 @@ set -e
 # Check if AGENT_TYPE is set
 if [ -z "$AGENT_TYPE" ]; then
     echo "[ERROR] AGENT_TYPE environment variable is not set"
-    echo "[ERROR] Available agent types should have corresponding {type}-requirements.txt files"
     exit 1
 fi
 
 echo "[INFO] Starting agent container for type: $AGENT_TYPE"
 
-# Install agent-specific requirements
-REQUIREMENTS_FILE="${AGENT_TYPE}-requirements.txt"
-if [ -f "$REQUIREMENTS_FILE" ]; then
-    echo "[INFO] Installing $AGENT_TYPE specific requirements..."
-    pip3 install --no-cache-dir -r "$REQUIREMENTS_FILE"
-else
-    echo "[ERROR] Requirements file not found: $REQUIREMENTS_FILE"
-    echo "[ERROR] Available requirements files:"
-    ls -la *-requirements.txt 2>/dev/null || echo "[ERROR] No requirements files found"
+# Agent requirements are installed at build time (see the Dockerfile's REQUIREMENTS_SET
+# build arg), so nothing is installed here. Each image only has one requirements set, so
+# refuse to start an agent type that needs a different one.
+# When adding an agent type, add it to the case below.
+case "$AGENT_TYPE" in
+    autoencoder|contextual_autoencoder) REQUIRED_SET=ae ;;
+    rl_control)                         REQUIRED_SET=rl_control ;;
+    *)
+        echo "[ERROR] Unknown AGENT_TYPE='${AGENT_TYPE}': add it to the requirements-set mapping in entrypoint.sh"
+        exit 1
+        ;;
+esac
+if [ "$REQUIRED_SET" != "$BUILT_REQUIREMENTS_SET" ]; then
+    echo "[ERROR] AGENT_TYPE='${AGENT_TYPE}' needs requirements set '${REQUIRED_SET}', but this image was built with '${BUILT_REQUIREMENTS_SET}'"
+    echo "[ERROR] Set build.args.REQUIREMENTS_SET=${REQUIRED_SET} for this service in docker-compose.yml, then rebuild"
     exit 1
 fi
 

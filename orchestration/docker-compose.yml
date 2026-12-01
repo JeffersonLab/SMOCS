@@ -164,11 +164,16 @@ services:
       PYTHONPATH: /app
     networks:
       - kafka-net
+    # Not runnable on its own: each child service below sets build.args.REQUIREMENTS_SET (merged into
+    # this build block by extends), which installs that requirements set at build time.
     restart: unless-stopped
     command: ["/bin/bash", "/entrypoint.sh"]
 
   autoencoder-agent1:
     extends: agent
+    build:
+      args:
+        REQUIREMENTS_SET: ae  # Packages baked into the image; must be the set entrypoint.sh maps environment.AGENT_TYPE to
     profiles: ["autoencoder1"]
     environment:
       AGENT_TYPE: autoencoder
@@ -181,6 +186,9 @@ services:
 
   autoencoder-agent2:
     extends: agent
+    build:
+      args:
+        REQUIREMENTS_SET: ae  # Packages baked into the image; must be the set entrypoint.sh maps environment.AGENT_TYPE to
     profiles: ["autoencoder2"]
     environment:
       AGENT_TYPE: autoencoder
@@ -193,6 +201,9 @@ services:
 
   contextual-autoencoder-agent1:
     extends: agent
+    build:
+      args:
+        REQUIREMENTS_SET: ae  # Packages baked into the image; must be the set entrypoint.sh maps environment.AGENT_TYPE to
     profiles: ["contextual-autoencoder1"]
     environment:
       AGENT_TYPE: contextual_autoencoder
@@ -205,6 +216,9 @@ services:
 
   rl-control-agent1:
     extends: agent
+    build:
+      args:
+        REQUIREMENTS_SET: rl_control  # Packages baked into the image; must be the set entrypoint.sh maps environment.AGENT_TYPE to
     profiles: ["rl1"]
     environment:
       AGENT_TYPE: rl_control
