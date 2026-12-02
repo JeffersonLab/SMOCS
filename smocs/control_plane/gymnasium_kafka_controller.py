@@ -501,12 +501,10 @@ class KafkaGymWrapper(KafkaStreamingProcessBase):
             )
             
             logging.info(f"[GYM-STEP] Created SARSA tuple:")
-            state_preview = current_state if isinstance(current_state, dict) else current_state[:3]
-            next_state_preview = next_obs if isinstance(next_obs, dict) else next_obs[:3]
-            logging.info(f"  State St (step {self.total_steps - 1}): {state_preview}")
+            logging.info(f"  State St (step {self.total_steps - 1}): {current_state}")
             logging.info(f"  Action At: {action}")
             logging.info(f"  Reward Rt: {reward:.3f}")
-            logging.info(f"  Next_state St+1 (step {self.total_steps}): {next_state_preview}")
+            logging.info(f"  Next_state St+1 (step {self.total_steps}): {next_obs}")
             logging.info(f"  Done: {done or truncated}")
             
             # Handle episode end vs. continuation differently
